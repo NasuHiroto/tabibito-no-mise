@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0c2028">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'; script-src 'sha256-/CXa6JgPoJPEYsFOuaq6iNUmhWnVnUY50kycbp+8mD0=' blob:; worker-src 'self'">
+<title>ふたりの本棚</title>
+<link rel="icon" href="data:,">
+<style id="veil-style">
+*{box-sizing:border-box}html,body{margin:0;background:#071a24;color:#fff2cf;font:500 clamp(15px,1.44vw,21px)/1.7 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(18px,5vw,60px);background:radial-gradient(ellipse at 50% 6%,#23535677,transparent 75%),repeating-linear-gradient(31deg,transparent 0 14px,#cfb37906 14px 15px),repeating-linear-gradient(-31deg,transparent 0 14px,#cfb37906 14px 15px)}
+section{background:linear-gradient(154deg,#173943,#0c1d2b);width:min(100%,590px);text-align:center;border:1px solid #b79959;padding:clamp(26px,5.2vh,55px) clamp(20px,5vw,65px);box-shadow:inset 0 0 0 5px #0b222b,inset 0 0 0 6px #937347aa,0 26px 70px #02091077;border-radius:20px;position:relative}
+svg{width:clamp(82px,15vh,143px);color:#f3d088;filter:drop-shadow(0 3px 3px #041b25)}
+h1{font:700 clamp(26px,4vw,39px)/1.35 "Hiragino Mincho ProN","Yu Mincho",serif;margin:10px 0 .5em;letter-spacing:.12em;color:#ffe2a0}
+p{margin:.6em 0;font-size:.97em;color:#f0e8d4}footer{font-size:.8em;color:#b6c6cc;margin:1.75em auto 0;padding-top:1.33em;border-top:1px solid #c7a16c4d}input,button{font:inherit;border-radius:9px;min-height:48px;width:100%;padding:.5em}
+input{color:#f9ebcc;border:1px solid #bd9e67;background:#081b27;margin:.78em 0;font-size:max(16px,1em);text-align:center}
+button{cursor:pointer;color:#302012;border:1px solid #ffe2a9;background:linear-gradient(#ffe5a7,#d7a858);font-weight:650}
+progress{width:100%;height:8px;margin:1.2em 0;appearance:none;-webkit-appearance:none;border:0;background:#435055;border-radius:12px;overflow:hidden}
+progress::-webkit-progress-value{background:#f5cb77}progress::-webkit-progress-bar{background:#324958}
+summary{cursor:pointer;min-height:44px;display:list-item;color:#ebcc8d;padding:12px 0 2px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #68eaee;outline-offset:3px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="landing"><section>
+<svg viewBox="0 0 156 118" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+<path d="M10 51 2 60l8 8 8-8zM146 51l-8 9 8 8 8-8zM24 60h9M123 60h9M78 3l7 10-7 10-7-10z"/>
+<path d="M65 11a50 50 0 1 0 26 0M60 21a43 43 0 1 0 36 0M78 99v14"/>
+<path d="M51 52h54v32q-26 10-54 0ZM60 52v-6a18 18 0 0 1 36 0v6M66 52v-6a12 12 0 0 1 24 0v6M56 57h44v23q-22 8-44 0z"/>
+<path fill="currentColor" stroke="none" d="M81 71l2 7H73l2-7a6 6 0 1 1 6 0M44 27l-5 13-4-12-11-4 12-4 4-12 4 12 11 4zM115 38l-3 8-3-8-8-3 8-3 3-8 3 8 8 3z"/>
+</svg>
+<h1 id="title">ふたりの本棚</h1>
+<noscript>この本を開くにはJavaScriptが必要です。</noscript>
+<p id="info" role="status" aria-live="polite">鍵を確認しています。</p>
+<progress id="meter" max="100" value="0" aria-label="読込状況" hidden></progress>
+<details id="manual" hidden><summary>鍵を手入力する</summary>
+<input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="鍵または初回用URL" aria-label="鍵または初回用URL">
+<button id="open">本棚を開く</button></details>
+<button id="again" hidden>もう一度試す</button>
+<footer id="help">初回は専用のQRコードが必要です。<br>2回目からはこのページをブックマークしてお使いください。</footer>
+</section></main>
+<script>(()=>{
+'use strict'
+const address='./data/d9b07e36be6f813ca43e2d65f298afd13b9732ef510c877b5e0a941f312ed444.bin'
+const id='c548378b0da4b0f807722d18',ns='two-books-'+id
+const $=key=>document.getElementById(key)
+let fragment=location.hash
+if(fragment)history.replaceState(null,'',location.pathname)
+if(window!==window.top){$('info').textContent='このページを直接開いてください。';return}
+const crypt=globalThis.crypto?.subtle,encoding=new TextEncoder()
+const tag=kind=>encoding.encode('books/1/'+id+'/'+kind)
+let memory=null,working=false,db
+function vault(){
+  return db??=new Promise(resolve=>{
+    const req=indexedDB.open(ns,1)
+    req.onupgradeneeded=()=>req.result.createObjectStore('shelf')
+    req.onsuccess=()=>resolve(req.result)
+    req.onerror=req.onblocked=()=>resolve(null)
+  }).catch(()=>null)
+}
+async function saved(value){
+ const conn=await vault()
+ if(!conn)return null
+ return new Promise(resolve=>{
+   const tx=conn.transaction('shelf',value?'readwrite':'readonly')
+   const store=tx.objectStore('shelf')
+   const req=value?store.put(value,'access'):store.get('access')
+   tx.oncomplete=()=>resolve(value?true:req.result||null)
+   tx.onerror=tx.onabort=()=>resolve(null)
+ }).catch(()=>null)
+}
+async function convert(t){
+ const encoded=t.trim().split('#').at(-1).replace(/^k=/,'')
+ if(!/^[\w-]{43}$/.test(encoded))throw Error('key')
+ const bytes=Uint8Array.from(atob(encoded.replaceAll('-','+').replaceAll('_','/')+'='),c=>c.charCodeAt(0))
+ return crypt.importKey('raw',bytes,'AES-GCM',false,['decrypt'])
+}
+function explain(msg='',retry=false){
+ $('title').textContent='ふたりの本棚'
+ $('info').textContent=msg||'初めて開くときは、専用のQRコードを読み取ってください。'
+ $('manual').hidden=false;$('meter').hidden=true
+ $('again').hidden=!retry
+ $('help').textContent='同じ端末の同じブラウザで開くと、次回からこのアドレスだけで入れます。'
+ working=false
+}
+// Cache only ciphertext. Use a separate best-effort object store so that Safari
+// can also reuse unchanged art without depending on the HTTP disk cache.
+async function localParts(){
+ const conn=await new Promise(resolve=>{
+   const req=indexedDB.open(ns+'-sealed',1)
+   req.onupgradeneeded=()=>req.result.createObjectStore('chunks')
+   req.onsuccess=()=>resolve(req.result)
+   req.onerror=req.onblocked=()=>resolve(null)
+ }).catch(()=>null)
+ if(!conn)return null
+ const run=(op,k,data)=>new Promise(resolve=>{
+   const tx=conn.transaction('chunks',op==='put'||op==='delete'?'readwrite':'readonly')
+   const store=tx.objectStore('chunks')
+   const req=op==='getAllKeys'?store.getAllKeys():op==='put'?store.put(data,k):store[op](k)
+   tx.oncomplete=()=>resolve(req.result)
+   tx.onerror=tx.onabort=()=>resolve(null)
+ }).catch(()=>null)
+ return {match:k=>run('get',k),put:(k,data)=>run('put',k,data),keys:()=>run('getAllKeys'),delete:k=>run('delete',k)}
+}
+async function open(input){
+ if(working)return
+ working=true
+ if(!crypt){$('info').textContent='HTTPSで開き、最新のSafariかChromeをお使いください。';return}
+ $('title').textContent='ふたりの本棚'
+ $('manual').hidden=true;$('again').hidden=true
+ $('info').textContent='鍵を確認しています。'
+ const pics=Object.create(null)
+ let stage='key'
+ try{
+  const key=input?await convert(input):memory||await saved()
+  if(!key){explain();return}
+  memory=key
+  stage='network'
+  const cache=await localParts()
+  const get=async(path,kind)=>{
+    const local=await cache?.match(path)
+    for(let n=0;n<3;n++){
+      let bytes
+      try{
+        if(n===0&&local)bytes=local
+        else{
+          const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),45000)
+          try{
+            const resp=await fetch(path,{signal:ctl.signal,cache:n?'reload':'default',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'})
+            if(!resp.ok)throw Error('network')
+            bytes=await resp.arrayBuffer()
+          }finally{clearTimeout(timer)}
+        }
+        const digest=Array.from(new Uint8Array(await crypt.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('')
+        if(!path.endsWith('/'+digest+'.bin'))throw Error('download')
+      }catch{
+        if(n===2)throw Error('network')
+        await new Promise(ok=>setTimeout(ok,350*(n+1)))
+        continue
+      }
+      const clear=await crypt.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:tag(kind)},key,bytes.slice(12)).catch(()=>{throw Error(kind==='book'?'key':'damage')})
+      if(cache&&(!local||n))await cache.put(path,bytes)
+      return clear
+    }
+  }
+  const shelf=JSON.parse(new TextDecoder().decode(await get(address,'book')))
+  if(shelf.id!==id||shelf.format!==1)throw Error('book')
+  stage='pieces'
+  const remembered=(input||!await saved())?await saved(key):true
+  input=''
+  $('title').textContent='本を開いています'
+  $('meter').hidden=false
+  $('help').textContent='最初の読み込みには少し時間がかかります。'
+  let tally=0,next=0,stopped=false
+  const progress=()=>{
+    const n=Math.round(tally/shelf.bytes*100)
+    $('meter').value=n;$('info').textContent='絵と札の準備　'+n+'％'
+  }
+  progress()
+  const work=async()=>{
+   while(!stopped&&next<shelf.parts.length){
+    const part=shelf.parts[next++]
+    const data=await get('./data/'+part.hash+'.bin','art')
+    let start=0
+    for(const [k,n] of part.members){
+      pics[k]=URL.createObjectURL(new Blob([new Uint8Array(data,start,n)],{type:'image/webp'}));start+=n
+    }
+    if(start!==data.byteLength)throw Error('damage')
+    tally+=start;progress()
+   }
+  }
+  try{await Promise.all(Array.from({length:4},work))}
+  catch(e){stopped=true;throw e}
+  if(tally!==shelf.bytes)throw Error('damage')
+  stage='load'
+  const shell=new DOMParser().parseFromString(shelf.app,'text/html')
+  const code=shell.querySelector('script'),css=shell.querySelector('style')
+  if(!code||!css||!shell.querySelector('#stage'))throw Error('shell')
+  const link=URL.createObjectURL(new Blob([code.textContent],{type:'text/javascript;charset=utf-8'}))
+  code.remove()
+  const preload=document.createElement('script')
+  preload.src=link
+  preload.onload=()=>{
+    URL.revokeObjectURL(link);preload.remove()
+    if(!document.getElementById('app')?.childElementCount){fallback();return}
+    if(!remembered){
+      const toast=document.getElementById('toast')
+      toast.textContent='この端末には鍵を保存できませんでした。次も初回のQRからお入りください。'
+      toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),8000)
+    }
+    if(cache){
+     const live=new Set([address,...shelf.parts.map(p=>'./data/'+p.hash+'.bin')])
+     cache.keys().then(keys=>Promise.all((keys||[]).filter(r=>!live.has(r)).map(r=>cache.delete(r)))).catch(()=>{})
+    }
+  }
+  const fallback=()=>{document.body.innerHTML='<main style="padding:3em"><p>本を開けませんでした。ページを再読み込みしてください。</p><button id="reload">再読み込み</button></main>';$('reload').onclick=()=>location.reload()}
+  preload.onerror=fallback
+  // Transfer only authenticated game code and short-lived in-memory image URLs.
+  window.__paintBlobs=pics
+  $('veil-style').remove()
+  document.head.append(document.importNode(css,true))
+  document.body.replaceChildren(...Array.from(shell.body.children,e=>document.importNode(e,true)))
+  document.body.append(preload)
+  memory=null
+ }catch(err){
+  for(const url of Object.values(pics))URL.revokeObjectURL(url)
+  if(err.message==='key'||stage==='key'){
+   memory=null;explain('この鍵では開けません。初回用のQRコードをもう一度読み取ってください。')
+  }else explain('読み込みが完了しませんでした。通信を確認して、もう一度お試しください。',true)
+ }
+}
+$('again').onclick=()=>open()
+$('open').onclick=()=>{let s=$('code').value;$('code').value='';if(s)open(s)}
+$('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('open').click()})
+window.addEventListener('hashchange',()=>{if(location.hash){const hash=location.hash;history.replaceState(null,'',location.pathname);open(hash)}})
+open(fragment);fragment=""
+})()</script>
+</body>
+</html>
