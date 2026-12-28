@@ -1,0 +1,68 @@
+// One scope for all four icons. Only the public shell belongs in Cache Storage.
+// The gate commits a bootable page *after* the matching encrypted files are safe.
+'use strict'
+const root=self.registration.scope
+const url=name=>new URL(name,root).href
+const prefix='bazaria-static:'+root+'@'
+const version=prefix+'293da1b77776fa0b327431bd0122ea32368cc252286b1726b0a7e1036d41e657'
+const pinned='bazaria-shelf:'+root
+const list=["scan.js","install.html","guild.webmanifest","guild-180.png","guild-192.png","guild-512.png","install-dragon.html","dragon.webmanifest","dragon-180.png","dragon-192.png","dragon-512.png","install-lantern.html","lantern.webmanifest","lantern-180.png","lantern-192.png","lantern-512.png","install-voyage.html","voyage.webmanifest","voyage-180.png","voyage-192.png","voyage-512.png"].map(url)
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(version)
+ await cache.addAll(list.map(path=>new Request(path,{cache:'reload',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})))
+ await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await self.clients.claim()
+ const names=await caches.keys()
+ await Promise.all(names.filter(n=>n.startsWith(prefix)&&n!==version).map(n=>caches.delete(n)))
+})()))
+// WebKit can release a page-owned Cache entry when the last tab closes.
+// Keep the public entry with its matching shelf, independent of the HTTP cache.
+function localEntry(){
+ return new Promise(resolve=>{
+  const req=indexedDB.open('two-books-c548378b0da4b0f807722d18-sealed',1)
+  req.onupgradeneeded=()=>req.transaction.abort()
+  req.onblocked=req.onerror=()=>resolve(null)
+  req.onsuccess=()=>{
+   const db=req.result
+   const read=db.transaction('chunks').objectStore('chunks').get('pwa-shell')
+   read.onerror=()=>resolve(null)
+   read.onsuccess=()=>{
+    const item=read.result
+    if(!item?.html?.includes('data-bazaria="'+item.edition+'"'))return resolve(null)
+    resolve(new Response(item.html,{headers:{'Content-Type':'text/html; charset=utf-8','X-Bazaria-Edition':item.edition,'Referrer-Policy':'no-referrer','Cache-Control':'no-store'}}))
+   }
+   db.close()
+  }
+ })
+}
+async function launch(savedOnly){
+ const saved=await localEntry().catch(()=>null)||await caches.open(pinned).then(cache=>cache.match(root)).catch(()=>null)
+ if(saved&&(savedOnly||self.navigator.onLine===false))return saved
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),saved?3000:30000)
+ try{
+  const current=await fetch(root,{cache:'no-cache',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctl.signal})
+  if(current.ok&&current.headers.get('content-type')?.includes('text/html')){
+   const bytes=await current.arrayBuffer()
+   if(new TextDecoder().decode(bytes).includes('data-bazaria=')){
+    return new Response(bytes,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer'}})
+   }
+  }
+ }catch{}finally{clearTimeout(timer)}
+ return saved||new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>バザリア</title><main style="padding:10%;line-height:2">この端末にゲームがまだ保存されていません。通信できる場所で開き直してください。<br><a href="./">もう一度開く</a></main>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8'}})
+}
+self.addEventListener('fetch',event=>{
+ const req=event.request
+ if(req.method!=='GET')return
+ const u=new URL(req.url);u.hash=''
+ const exact=u.href
+ const savedOnly=u.searchParams.get('saved')==='1'
+ u.search=''
+ if(req.mode==='navigate'&&(u.href===root||u.href===url('index.html'))){
+  event.respondWith(launch(savedOnly))
+ }else if(list.includes(exact)){
+  event.respondWith(caches.open(version).then(c=>c.match(exact)).then(r=>r||fetch(req)))
+ }
+ // The gate already authenticates and stores ciphertext. Do not copy it here.
+})

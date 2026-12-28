@@ -1,17 +1,20 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-bazaria="c0b453c1c62377af72db486c7e290d197783d44f46b52894452ea9652b3c1d4b">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c2028">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'; script-src 'sha256-qvZWQN5NqqbS4fG8ABegcaAhNhopX7mlT1g+ExZBSIU=' blob:; worker-src 'self'">
+<title>バザリア</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; connect-src 'self'; script-src 'sha256-sMkRz/mKvH/lq+0PgfCV/yRBUvUPtdyqUI+aMMHLPOs=' blob:; worker-src 'self'">
-<title>ふたりの本棚</title>
-<link rel="icon" href="data:,">
+<meta name="apple-mobile-web-app-title" content="バザリア">
+<link rel="apple-touch-icon" sizes="180x180" href="./guild-180.png">
+<link rel="icon" sizes="192x192" type="image/png" href="./guild-192.png">
+<link rel="manifest" href="./guild.webmanifest">
 <style id="veil-style">
 *{box-sizing:border-box}html,body{margin:0;background:#071a24;color:#fff2cf;font:500 clamp(15px,1.44vw,21px)/1.7 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
 main{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:clamp(18px,5vw,60px);background:radial-gradient(ellipse at 50% 6%,#23535677,transparent 75%),repeating-linear-gradient(31deg,transparent 0 14px,#cfb37906 14px 15px),repeating-linear-gradient(-31deg,transparent 0 14px,#cfb37906 14px 15px)}
@@ -25,6 +28,14 @@ progress{width:100%;height:8px;margin:1.2em 0;appearance:none;-webkit-appearance
 progress::-webkit-progress-value{background:#f5cb77}progress::-webkit-progress-bar{background:#324958}
 summary{cursor:pointer;min-height:44px;display:list-item;color:#ebcc8d;padding:12px 0 2px}
 input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #68eaee;outline-offset:3px}
+#install-link{color:#ffdc94;display:inline-block;margin-top:12px;text-underline-offset:4px;padding:8px}
+.photo-button,#previous{cursor:pointer;display:block;width:100%;padding:10px 6px;background:linear-gradient(#ffe6a8,#dbb16a);border-radius:9px;font-weight:650;color:#301f12;margin:14px 0 4px}
+.photo-button:focus-within{outline:3px solid #68eaee}
+.photo-button input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px;margin:0;padding:0}
+#landing small{font-size:13px;color:#cad6d9}
+#landing:has(#photo-row:not([hidden])) svg{width:clamp(58px,11vh,95px)}
+#landing section{padding-block:clamp(18px,4vh,39px)}
+#landing footer{margin-top:10px;padding-top:12px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -40,11 +51,14 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 <noscript>この本を開くにはJavaScriptが必要です。</noscript>
 <p id="info" role="status" aria-live="polite">鍵を確認しています。</p>
 <progress id="meter" max="100" value="0" aria-label="読込状況" hidden></progress>
+<div id="photo-row" hidden><label class="photo-button">QRを撮影・写真から選ぶ<input type="file" id="photo" accept="image/*" aria-label="初回用QRの画像"></label><small>画像はこの端末の中だけで読み取ります。</small></div>
 <details id="manual" hidden><summary>鍵を手入力する</summary>
 <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="鍵または初回用URL" aria-label="鍵または初回用URL">
 <button id="open">本棚を開く</button></details>
+<button id="previous" hidden>保存済みの版で遊ぶ</button>
 <button id="again" hidden>もう一度試す</button>
 <footer id="help">初回は専用のQRコードが必要です。<br>2回目からはこのページをブックマークしてお使いください。</footer>
+<a href="./install.html" id="install-link">ホーム画面の絵を選ぶ</a>
 </section></main>
 <script>(()=>{
 'use strict'
@@ -57,6 +71,151 @@ if(window!==window.top){$('info').textContent='このページを直接開いて
 const crypt=globalThis.crypto?.subtle,encoding=new TextEncoder()
 const tag=kind=>encoding.encode('books/1/'+id+'/'+kind)
 let memory=null,working=false,db
+// This file runs inside the same CSP-hashed closure as gate.js.
+// The published page and the installed copy can have independent storage on iPad.
+const edition='c0b453c1c62377af72db486c7e290d197783d44f46b52894452ea9652b3c1d4b'
+const root=new URL('./',location.href).href
+const shelfCache='bazaria-shelf:'+root
+const pinned=async()=>{try{return await (await caches.open(shelfCache)).match(root)}catch{return null}}
+const revision=res=>res?.headers.get('X-Bazaria-Edition')
+const installed=!!navigator.standalone||matchMedia('(display-mode: standalone)').matches
+const service=navigator.serviceWorker
+const ready=(async()=>{
+ if(!service||!globalThis.caches)return false
+ try{
+  const current=await service.getRegistration(root)
+  if(!current||current.scope!==root||!current.active){
+   await service.register('./sw.js',{scope:'./',updateViaCache:'none'})
+  }
+  const reg=await service.ready
+  return reg.scope===root&&!!reg.active
+ }catch{return false}
+})()
+function deadline(p,delay){
+ let timer
+ return Promise.race([p,new Promise(resolve=>{timer=setTimeout(()=>resolve(false),delay)})]).finally(()=>clearTimeout(timer))
+}
+async function previous(){
+ const chunks=await localParts()
+ const prev=(await chunks?.match('pwa-shell'))?.edition||revision(await pinned())
+ if(prev&&prev!==edition&&$('previous'))$('previous').hidden=false
+}
+if(new URL(location.href).searchParams.has('saved'))history.replaceState(null,'',location.pathname)
+$('previous').onclick=()=>location.replace('./?saved=1')
+if(installed)$('install-link').hidden=true
+$('photo').onchange=async e=>{
+ const file=e.target.files?.[0];e.target.value=''
+ if(!file||working)return
+ const img=new Image(),objectURL=URL.createObjectURL(file)
+ let worker
+ try{
+  $('info').textContent='この端末の中でQRを読んでいます。'
+  img.src=objectURL
+  await img.decode()
+  const factor=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight))
+  const canvas=document.createElement('canvas')
+  const width=canvas.width=Math.round(img.naturalWidth*factor),height=canvas.height=Math.round(img.naturalHeight*factor)
+  const ctx=canvas.getContext('2d')
+  ctx.drawImage(img,0,0,width,height)
+  const pixels=ctx.getImageData(0,0,width,height).data
+  canvas.width=canvas.height=1
+  worker=new Worker('./scan.js')
+  const input=await deadline(new Promise(resolve=>{
+   worker.onmessage=event=>resolve(event.data)
+   worker.onerror=()=>resolve('')
+   worker.postMessage({pixels,width,height},[pixels.buffer])
+  }),15000)
+  if(!input)throw Error('photo')
+  if($('photo'))open(input)
+ }catch{
+  if($('info'))$('info').textContent='初回用QRを大きく写すか、「鍵を手入力する」に初回用URLを貼り付けてください。'
+ }finally{worker?.terminate();URL.revokeObjectURL(objectURL)}
+}
+// The offline entry is replaced only after authenticated startup and successful
+// writes of the exact encrypted parts. A failed update leaves the old entry intact.
+async function commitEdition(cache,needed,remembered){
+ if(!cache||!remembered||!await deadline(ready,25000))return false
+ const run=async()=>{
+  const rows=await cache.keys()
+  if(!rows||!await saved())return false
+  const present=new Set(rows)
+  if(!needed.every(k=>present.has(k)))return false
+  let local=await cache.match('pwa-shell')
+  if(local?.edition!==edition){
+   const resp=await fetch('./index.html',{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})
+   if(!resp.ok)return false
+   const html=await resp.text()
+   if(!html.includes('data-bazaria="'+edition+'"'))return false
+   if(await cache.put('pwa-shell',{edition,html})!=='pwa-shell')return false
+   local=await cache.match('pwa-shell')
+  }
+  if(!local?.html?.includes('data-bazaria="'+edition+'"'))return false
+  if(revision(await pinned())!==edition){
+   try{
+    const pages=await caches.open(shelfCache)
+    await pages.put(root,new Response(local.html,{headers:{'Content-Type':'text/html; charset=utf-8','X-Bazaria-Edition':edition,'Referrer-Policy':'no-referrer','Cache-Control':'no-store'}}))
+   }catch{} // the committed copy is already in IndexedDB
+  }
+  // Prune only entries left by the previous complete version. Never remove
+  // another version's in-flight downloads, QR, matches, settings or other apps.
+  if(navigator.locks){
+   const prior=await cache.match('pwa-committed')
+   if(Array.isArray(prior))for(const k of prior)if(!needed.includes(k))await cache.delete(k)
+   await cache.put('pwa-committed',needed)
+  }
+  return true
+ }
+ return navigator.locks?await navigator.locks.request(shelfCache,run):await run()
+}
+function showAvailability(cache,needed,remembered){
+ const style=document.createElement('style')
+ style.textContent=`
+ .title-page #offline-status{background:#0a2029eb;border:1px solid #d5b779;color:#ffdf9f;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:44px;gap:7px;font-size:clamp(13px,1.22vw,18px);padding:0 13px;border-radius:28px;cursor:pointer;font-weight:650}
+ #offline-status::before{content:"";border-radius:50%;background:#ecb767;width:8px;height:8px}
+ #offline-status[data-ok]::before{background:#82e7bf;box-shadow:0 0 8px #5bd49f}
+ #shelf-info{background:radial-gradient(ellipse at top left,#23434b,#081924);color:#f4efdb;width:min(90vw,490px);padding:28px;border:1px solid #c49b5b;border-radius:15px;font:16px/1.7 "Hiragino Sans",sans-serif;max-height:88dvh;overflow:auto;text-align:left;margin:auto}
+ #shelf-info::backdrop{background:#001018af}
+ #shelf-info h2{font:700 24px/1.5 "Hiragino Mincho ProN",serif;color:#ffe09c;margin:0 0 8px}
+ #shelf-info p{margin:.85em 0;font-size:15px}
+ #shelf-info button,#shelf-info a{display:block;width:100%;text-align:center;border:1px solid #f1ca80;color:#ffe7ae;border-radius:9px;font:600 16px/1.5 "Hiragino Sans",sans-serif;min-height:44px;padding:10px;background:#061722;text-decoration:none;margin-top:10px;cursor:pointer}
+ #shelf-info button:last-child{color:#301d12;background:linear-gradient(#ffeab6,#d4a958)}
+ #shelf-info [hidden]{display:none}
+ @media(max-width:740px){.title-page #offline-status{padding:0 9px}.title-page .top-controls{gap:4px;right:12px}}
+ @media(max-width:520px){.title-page #offline-status{position:absolute;top:51px;right:0;min-height:40px}}
+ @media print{#shelf-info,#offline-status{display:none!important}}
+ `
+ document.head.append(style)
+ const btn=document.createElement('button')
+ btn.id='offline-status';btn.type='button'
+ const panel=document.createElement('dialog')
+ panel.id='shelf-info'
+ panel.setAttribute('aria-labelledby','shelf-heading')
+ panel.innerHTML='<h2 id="shelf-heading">バザリア</h2><p id="offline-note"></p><p>戦績はこの端末に残ります。移行や削除の前に「戦績」→「保存と引き継ぎ」→「ファイルに保存」で控えを作ってください。</p><a href="./install.html" id="choose-icon">ホーム画面の絵を選ぶ</a><button type="button" id="refresh-book">通信して開き直す</button><button type="button" id="close-shelf">閉じる</button>'
+ document.body.append(panel)
+ $('choose-icon').hidden=installed
+ $('close-shelf').onclick=()=>panel.close()
+ $('refresh-book').onclick=()=>location.reload()
+ btn.onclick=()=>panel.showModal()
+ const place=()=>{
+  const controls=document.querySelector('.title-page .top-controls')
+  if(controls&&!btn.isConnected)controls.prepend(btn)
+ }
+ new MutationObserver(place).observe($('app'),{childList:true})
+ place()
+ function status(label,body,ok=false){
+  btn.textContent=label;btn.toggleAttribute('data-ok',ok)
+  $('offline-note').textContent=body
+  btn.setAttribute('aria-label',label+'　保存とホーム画面')
+ }
+ status('保存確認中','鍵と絵、起動に必要なページを確認しています。しばらく開いたままお待ちください。')
+ commitEdition(cache,needed,remembered).catch(()=>false).then(ok=>{
+  if(ok){
+   status('オフライン可','この画面のゲームと絵を保存しました。通信なしで開き直せます。'+(installed?'機内モードで一度起動をお試しください。':'ホーム画面に追加した場合は、そのアイコンからも開いて初回の保存を済ませてください。'),true)
+   navigator.storage?.persist?.().catch(()=>{})
+  }else status('保存未完了','今は通信が必要です。'+(!remembered?'鍵を保存できませんでした。':'')+' 通信と空き容量を確認し、通常ブラウザかホーム画面から開き直してください。戦績を消す必要はありません。')
+ })
+}
+
 function vault(){
   return db??=new Promise(resolve=>{
     const req=indexedDB.open(ns,1)
@@ -85,9 +244,9 @@ async function convert(t){
 function explain(msg='',retry=false){
  $('title').textContent='ふたりの本棚'
  $('info').textContent=msg||'初めて開くときは、専用のQRコードを読み取ってください。'
- $('manual').hidden=false;$('meter').hidden=true
+ $('photo-row').hidden=false;$('manual').hidden=false;$('meter').hidden=true
  $('again').hidden=!retry
- $('help').textContent='同じ端末の同じブラウザで開くと、次回からこのアドレスだけで入れます。'
+ $('help').textContent='初回用URLを貼り付けても開けます。戦績はゲーム内の「戦績」から引き継げます。'
  working=false
 }
 // Cache only ciphertext. Use a separate best-effort object store so that Safari
@@ -114,7 +273,7 @@ async function open(input){
  working=true
  if(!crypt){$('info').textContent='HTTPSで開き、最新のSafariかChromeをお使いください。';return}
  $('title').textContent='ふたりの本棚'
- $('manual').hidden=true;$('again').hidden=true
+ $('photo-row').hidden=true;$('previous').hidden=true;$('manual').hidden=true;$('again').hidden=true
  $('info').textContent='鍵を確認しています。'
  const pics=Object.create(null)
  let stage='key'
@@ -124,6 +283,7 @@ async function open(input){
   memory=key
   stage='network'
   const cache=await localParts()
+  let stored=!!cache
   const get=async(path,kind)=>{
     const local=await cache?.match(path)
     for(let n=0;n<3;n++){
@@ -146,7 +306,7 @@ async function open(input){
         continue
       }
       const clear=await crypt.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:tag(kind)},key,bytes.slice(12)).catch(()=>{throw Error(kind==='book'?'key':'damage')})
-      if(cache&&(!local||n))await cache.put(path,bytes)
+      if(cache&&(!local||n)&&await cache.put(path,bytes)!==path)stored=false
       return clear
     }
   }
@@ -155,6 +315,7 @@ async function open(input){
   stage='pieces'
   const remembered=(input||!await saved())?await saved(key):true
   input=''
+  $('install-link').hidden=true
   $('title').textContent='本を開いています'
   $('meter').hidden=false
   $('help').textContent='最初の読み込みには少し時間がかかります。'
@@ -195,10 +356,8 @@ async function open(input){
       toast.textContent='この端末には鍵を保存できませんでした。次も初回のQRからお入りください。'
       toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),8000)
     }
-    if(cache){
-     const live=new Set([address,...shelf.parts.map(p=>'./data/'+p.hash+'.bin')])
-     cache.keys().then(keys=>Promise.all((keys||[]).filter(r=>!live.has(r)).map(r=>cache.delete(r)))).catch(()=>{})
-    }
+    showAvailability(stored?cache:null,[address,...shelf.parts.map(p=>'./data/'+p.hash+'.bin')],remembered)
+
   }
   const fallback=()=>{document.body.innerHTML='<main style="padding:3em"><p>本を開けませんでした。ページを再読み込みしてください。</p><button id="reload">再読み込み</button></main>';$('reload').onclick=()=>location.reload()}
   preload.onerror=fallback
@@ -213,7 +372,7 @@ async function open(input){
   for(const url of Object.values(pics))URL.revokeObjectURL(url)
   if(err.message==='key'||stage==='key'){
    memory=null;explain('この鍵では開けません。初回用のQRコードをもう一度読み取ってください。')
-  }else explain('読み込みが完了しませんでした。通信を確認して、もう一度お試しください。',true)
+  }else{explain('読み込みが完了しませんでした。通信を確認して、もう一度お試しください。',true);previous()}
  }
 }
 $('again').onclick=()=>open()
