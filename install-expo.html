@@ -45,17 +45,29 @@ li+li{margin-top:10px}li:before{content:counter(item);position:absolute;top:1px;
 b,a{color:#ffe1a9}
 footer{display:flex;gap:16px;align-items:center;justify-content:space-between;text-align:left;font-size:14px;color:#c3d5db}
 footer a{display:block;border:1px solid #d7b57488;border-radius:7px;padding:10px 18px;white-space:nowrap;text-decoration:none}
-@media(min-width:920px) and (max-height:685px){
- body{padding-block:10px}.crest{margin-bottom:2px;font-size:12px}h1{font-size:24px}.collection{margin:10px 0;gap:14px}nav{gap:7px}nav a{padding:7px 2px 5px;gap:3px}nav img{width:min(16vh,91%)}section img{width:16vh;margin-bottom:6px}section{padding:15px 20px}.legend,.world,footer{font-size:13px}ol{margin-top:9px;padding-top:10px;font-size:14px}li+li{margin-top:7px}
+/* Four rows of six. Leave room for Safari's toolbar and the transfer reminder. */
+@media(min-width:920px){
+ nav img{max-width:clamp(70px,25svh - 99px,126px)}
+}
+@media(min-width:920px) and (max-height:785px){
+ body{padding-block:10px}.crest{margin-bottom:2px;font-size:12px}h1{font-size:clamp(24px,3.8vh,30px)}.collection{margin:10px 0;gap:14px}
+ nav{gap:7px}nav a{padding:7px 2px 5px;gap:3px}nav img{max-width:clamp(66px,25svh - 84px,116px)}
+ section img{width:16vh;margin-bottom:6px}section{padding:15px 20px}.legend,.world,footer{font-size:13px}ol{margin-top:9px;padding-top:10px;font-size:14px}li+li{margin-top:7px}
 }
 @media(max-width:919px){
  .collection{grid-template-columns:1fr}.portrait{display:grid;grid-template-columns:auto 1fr;gap:2px 15px;text-align:left;align-items:center}.portrait img{grid-row:1/4;width:90px;margin:0}
  nav a{gap:4px;padding:10px 2px 6px;font-size:clamp(12px,1.7vw,15px)}nav img{width:min(92%,125px,13vh)}ol{margin-top:14px;padding-top:12px}
 }
+@media(min-width:686px) and (max-width:919px){
+ .collection{margin:14px 0}nav img{max-width:clamp(68px,25svh - 169px,125px)}
+}
 @media(max-width:685px){
  nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav img{width:min(18vw,95px)}nav a{font-size:clamp(11px,3.15vw,14px);padding:9px 1px 5px}
  nav a[aria-current]:after{font-size:12px;line-height:21px;width:21px}section{padding:18px}.portrait{column-gap:12px}.portrait img{width:70px}
  .world,.legend{font-size:12px}.legend{grid-column:1/-1;margin-top:7px}footer{flex-direction:column}
+}
+@media(min-width:370px) and (max-width:685px){
+ nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav img{width:min(92%,90px)}
 }
 </style>
 </head><body>
@@ -63,7 +75,7 @@ footer a{display:block;border:1px solid #d7b57488;border-radius:7px;padding:10px
 <div class="crest">BAZARIA</div>
 <h1>ホーム画面の絵を選ぶ</h1>
 <div class="collection">
-<nav aria-label="バザリアのアイコン 全18種"><a aria-label="BAZARIA　王国の紋章　王国の金印" href="./install-regalia.html?gallery=2"><img width="180" height="180" src="./regalia-180.png" alt=""><span>王国の金印</span></a><a aria-label="BAZARIA　竜と魔法の王国　紅竜の誓い" href="./install-oath.html?gallery=2"><img width="180" height="180" src="./oath-180.png" alt=""><span>紅竜の誓い</span></a><a aria-label="BAZARIA　竜と魔法の王国　蒼天の王城" href="./install-skykeep.html?gallery=2"><img width="180" height="180" src="./skykeep-180.png" alt=""><span>蒼天の王城</span></a><a aria-label="BAZARIA　宵の市場　星灯りの市" href="./install-nightfair.html?gallery=2"><img width="180" height="180" src="./nightfair-180.png" alt=""><span>星灯りの市</span></a><a aria-label="BAZARIA　神さまの引っ越し　雪月の白狐" href="./install-moonfox.html?gallery=2"><img width="180" height="180" src="./moonfox-180.png" alt=""><span>雪月の白狐</span></a><a aria-label="BAZARIA　旅商人の書庫　星図の古書" href="./install-codex.html?gallery=2"><img width="180" height="180" src="./codex-180.png" alt=""><span>星図の古書</span></a><a aria-label="バザリア　商会の紋章" href="./install.html?gallery=2"><img width="180" height="180" src="./guild-180.png" alt=""><span>商会の紋章</span></a><a aria-label="バザリア　紅蓮の守護竜" href="./install-dragon.html?gallery=2"><img width="180" height="180" src="./dragon-180.png" alt=""><span>紅蓮の守護竜</span></a><a aria-label="バザリア　宵市の灯" href="./install-lantern.html?gallery=2"><img width="180" height="180" src="./lantern-180.png" alt=""><span>宵市の灯</span></a><a aria-label="バザリア　旅人と竜" href="./install-voyage.html?gallery=2"><img width="180" height="180" src="./voyage-180.png" alt=""><span>旅人と竜</span></a><a aria-label="竜と魔法の王国　白亜の王城" href="./install-kingdom.html?gallery=2"><img width="180" height="180" src="./kingdom-180.png" alt=""><span>白亜の王城</span></a><a aria-label="万国博覧会、開幕前夜　機巧の隼" href="./install-expo.html?gallery=2" aria-current="page"><img width="180" height="180" src="./expo-180.png" alt=""><span>機巧の隼</span></a><a aria-label="神さまの引っ越し　祭りの白狐" href="./install-kami.html?gallery=2"><img width="180" height="180" src="./kami-180.png" alt=""><span>祭りの白狐</span></a><a aria-label="千灯の都リュミエラ　百年と一夜" href="./install-lumiere.html?gallery=2"><img width="180" height="180" src="./lumiere-180.png" alt=""><span>百年と一夜</span></a><a aria-label="零時のネオン街　記憶の結晶" href="./install-neon.html?gallery=2"><img width="180" height="180" src="./neon-180.png" alt=""><span>記憶の結晶</span></a><a aria-label="雨鐘魔法学院の十三時　空泳ぐ金魚" href="./install-academy.html?gallery=2"><img width="180" height="180" src="./academy-180.png" alt=""><span>空泳ぐ金魚</span></a><a aria-label="合同市　空の交易路" href="./install-union.html?gallery=2"><img width="180" height="180" src="./union-180.png" alt=""><span>空の交易路</span></a><a aria-label="店先の常連客　看板猫のコマ" href="./install-koma.html?gallery=2"><img width="180" height="180" src="./koma-180.png" alt=""><span>看板猫のコマ</span></a></nav>
+<nav aria-label="バザリアのアイコン 全24種"><a aria-label="BAZARIA　竜と魔法の王国　旅人と竜" href="./install-voyage-logo.html?gallery=2"><img width="180" height="180" src="./voyage-logo-180.png" alt=""><span>旅人と竜</span></a><a aria-label="BAZARIA　万国博覧会、開幕前夜　開幕の隼" href="./install-expo-logo.html?gallery=2"><img width="180" height="180" src="./expo-logo-180.png" alt=""><span>開幕の隼</span></a><a aria-label="BAZARIA　千灯の都リュミエラ　千灯のふたり" href="./install-lumiere-logo.html?gallery=2"><img width="180" height="180" src="./lumiere-logo-180.png" alt=""><span>千灯のふたり</span></a><a aria-label="BAZARIA　零時のネオン街　零時の記憶" href="./install-neon-logo.html?gallery=2"><img width="180" height="180" src="./neon-logo-180.png" alt=""><span>零時の記憶</span></a><a aria-label="BAZARIA　雨鐘魔法学院の十三時　十三時の金魚" href="./install-academy-logo.html?gallery=2"><img width="180" height="180" src="./academy-logo-180.png" alt=""><span>十三時の金魚</span></a><a aria-label="BAZARIA　合同市　竜と飛行船" href="./install-union-logo.html?gallery=2"><img width="180" height="180" src="./union-logo-180.png" alt=""><span>竜と飛行船</span></a><a aria-label="BAZARIA　王国の紋章　王国の金印" href="./install-regalia.html?gallery=2"><img width="180" height="180" src="./regalia-180.png" alt=""><span>王国の金印</span></a><a aria-label="BAZARIA　竜と魔法の王国　紅竜の誓い" href="./install-oath.html?gallery=2"><img width="180" height="180" src="./oath-180.png" alt=""><span>紅竜の誓い</span></a><a aria-label="BAZARIA　竜と魔法の王国　蒼天の王城" href="./install-skykeep.html?gallery=2"><img width="180" height="180" src="./skykeep-180.png" alt=""><span>蒼天の王城</span></a><a aria-label="BAZARIA　宵の市場　星灯りの市" href="./install-nightfair.html?gallery=2"><img width="180" height="180" src="./nightfair-180.png" alt=""><span>星灯りの市</span></a><a aria-label="BAZARIA　神さまの引っ越し　雪月の白狐" href="./install-moonfox.html?gallery=2"><img width="180" height="180" src="./moonfox-180.png" alt=""><span>雪月の白狐</span></a><a aria-label="BAZARIA　旅商人の書庫　星図の古書" href="./install-codex.html?gallery=2"><img width="180" height="180" src="./codex-180.png" alt=""><span>星図の古書</span></a><a aria-label="バザリア　商会の紋章" href="./install.html?gallery=2"><img width="180" height="180" src="./guild-180.png" alt=""><span>商会の紋章</span></a><a aria-label="バザリア　紅蓮の守護竜" href="./install-dragon.html?gallery=2"><img width="180" height="180" src="./dragon-180.png" alt=""><span>紅蓮の守護竜</span></a><a aria-label="バザリア　宵市の灯" href="./install-lantern.html?gallery=2"><img width="180" height="180" src="./lantern-180.png" alt=""><span>宵市の灯</span></a><a aria-label="バザリア　旅人と竜" href="./install-voyage.html?gallery=2"><img width="180" height="180" src="./voyage-180.png" alt=""><span>旅人と竜</span></a><a aria-label="竜と魔法の王国　白亜の王城" href="./install-kingdom.html?gallery=2"><img width="180" height="180" src="./kingdom-180.png" alt=""><span>白亜の王城</span></a><a aria-label="万国博覧会、開幕前夜　機巧の隼" href="./install-expo.html?gallery=2" aria-current="page"><img width="180" height="180" src="./expo-180.png" alt=""><span>機巧の隼</span></a><a aria-label="神さまの引っ越し　祭りの白狐" href="./install-kami.html?gallery=2"><img width="180" height="180" src="./kami-180.png" alt=""><span>祭りの白狐</span></a><a aria-label="千灯の都リュミエラ　百年と一夜" href="./install-lumiere.html?gallery=2"><img width="180" height="180" src="./lumiere-180.png" alt=""><span>百年と一夜</span></a><a aria-label="零時のネオン街　記憶の結晶" href="./install-neon.html?gallery=2"><img width="180" height="180" src="./neon-180.png" alt=""><span>記憶の結晶</span></a><a aria-label="雨鐘魔法学院の十三時　空泳ぐ金魚" href="./install-academy.html?gallery=2"><img width="180" height="180" src="./academy-180.png" alt=""><span>空泳ぐ金魚</span></a><a aria-label="合同市　空の交易路" href="./install-union.html?gallery=2"><img width="180" height="180" src="./union-180.png" alt=""><span>空の交易路</span></a><a aria-label="店先の常連客　看板猫のコマ" href="./install-koma.html?gallery=2"><img width="180" height="180" src="./koma-180.png" alt=""><span>看板猫のコマ</span></a></nav>
 <section aria-labelledby="selected">
 <div class="portrait">
 <img src="./expo-180.png" alt="" width="180" height="180">
@@ -74,7 +86,7 @@ footer a{display:block;border:1px solid #d7b57488;border-radius:7px;padding:10px
 <ol>
 <li>戦績がある方は、今のゲームで<b>「戦績」→「保存と引き継ぎ」→「ファイルに保存」</b>。</li>
 <li>iPadのSafariでこのページを開き、<b>「共有」→「ホーム画面に追加」</b>。「ウェブアプリとして開く」をオンにします。</li>
-<li>新しいアイコンから<b>「カメラでQRを読む」</b>で初回用QRを映します。戦績は「保存と引き継ぎ」→「ファイルから追加」で戻せます。</li>
+<li>新しいアイコンで起動し、必要なら<b>初回用QR</b>を読みます。戦績は「保存と引き継ぎ」→「ファイルから追加」で復元。</li>
 </ol>
 </section></div>
 <footer><p>どの絵でもすべての世界を遊べます。新しいアイコンで戦績と対局の続きを確認するまで、元のアイコンは残してください。</p><a href="./">ゲームを開く →</a></footer>
