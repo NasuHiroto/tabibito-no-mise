@@ -1,15 +1,19 @@
-// One scope for all four icons. Only the public shell belongs in Cache Storage.
+// One scope for all home screen icons. Only the public shell belongs in Cache Storage.
 // The gate commits a bootable page *after* the matching encrypted files are safe.
 'use strict'
 const root=self.registration.scope
 const url=name=>new URL(name,root).href
 const prefix='bazaria-static:'+root+'@'
-const version=prefix+'293da1b77776fa0b327431bd0122ea32368cc252286b1726b0a7e1036d41e657'
+const version=prefix+'a0372d4c08e809b76ffd63592e145d57bde6fec425a889598ddc0bf40ba85582'
 const pinned='bazaria-shelf:'+root
-const list=["scan.js","install.html","guild.webmanifest","guild-180.png","guild-192.png","guild-512.png","install-dragon.html","dragon.webmanifest","dragon-180.png","dragon-192.png","dragon-512.png","install-lantern.html","lantern.webmanifest","lantern-180.png","lantern-192.png","lantern-512.png","install-voyage.html","voyage.webmanifest","voyage-180.png","voyage-192.png","voyage-512.png"].map(url)
+const list=["scan.js","install.html","guild.webmanifest","guild-180.png","guild-192.png","guild-512.png","install-dragon.html","dragon.webmanifest","dragon-180.png","dragon-192.png","dragon-512.png","install-lantern.html","lantern.webmanifest","lantern-180.png","lantern-192.png","lantern-512.png","install-voyage.html","voyage.webmanifest","voyage-180.png","voyage-192.png","voyage-512.png","install-kingdom.html","kingdom.webmanifest","kingdom-180.png","kingdom-192.png","kingdom-512.png","install-expo.html","expo.webmanifest","expo-180.png","expo-192.png","expo-512.png","install-kami.html","kami.webmanifest","kami-180.png","kami-192.png","kami-512.png","install-lumiere.html","lumiere.webmanifest","lumiere-180.png","lumiere-192.png","lumiere-512.png","install-neon.html","neon.webmanifest","neon-180.png","neon-192.png","neon-512.png","install-academy.html","academy.webmanifest","academy-180.png","academy-192.png","academy-512.png","install-union.html","union.webmanifest","union-180.png","union-192.png","union-512.png","install-koma.html","koma.webmanifest","koma-180.png","koma-192.png","koma-512.png"].map(url)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(version)
- await cache.addAll(list.map(path=>new Request(path,{cache:'reload',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})))
+ // Preload the install screens and small thumbnails. Large launcher artwork
+ // is fetched on demand for the selected theme, not for every world.
+ // The launch page also requests its 192px favicon when offline.
+ const essentials=list.filter(path=>path===url('guild-192.png')||!/-512\.png$|-192\.png$/.test(path))
+ await cache.addAll(essentials.map(path=>new Request(path,{cache:'reload',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'})))
  await self.skipWaiting()
 })()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
@@ -56,13 +60,25 @@ self.addEventListener('fetch',event=>{
  const req=event.request
  if(req.method!=='GET')return
  const u=new URL(req.url);u.hash=''
+ if(u.searchParams.get('gallery')==='2')u.searchParams.delete('gallery')
  const exact=u.href
  const savedOnly=u.searchParams.get('saved')==='1'
  u.search=''
  if(req.mode==='navigate'&&(u.href===root||u.href===url('index.html'))){
   event.respondWith(launch(savedOnly))
  }else if(list.includes(exact)){
-  event.respondWith(caches.open(version).then(c=>c.match(exact)).then(r=>r||fetch(req)))
+  event.respondWith((async()=>{
+   const cache=await caches.open(version)
+   const saved=await cache.match(exact)
+   const pick=exact.endsWith('.html')
+   if(saved&&(!pick||self.navigator.onLine===false))return saved
+   try{
+    const current=await fetch(req,{cache:pick?'no-cache':'default'})
+    if(!current.ok)return saved||current
+    if(!pick&&!saved)await cache.put(exact,current.clone()).catch(()=>{})
+    return current
+   }catch{return saved||Response.error()}
+  })())
  }
  // The gate already authenticates and stores ciphertext. Do not copy it here.
 })

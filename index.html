@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-bazaria="c0b453c1c62377af72db486c7e290d197783d44f46b52894452ea9652b3c1d4b">
+<html lang="ja" data-bazaria="493b357d7288a2fea6abae135e57d542730adba2c07408483685197f8ac122af">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c2028">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'; script-src 'sha256-qvZWQN5NqqbS4fG8ABegcaAhNhopX7mlT1g+ExZBSIU=' blob:; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'; script-src 'sha256-yVYriREqqCmJDlEGCY4EmDSirrOY2d5AdgpuRuLND+c=' blob:; worker-src 'self'">
 <title>バザリア</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,8 +30,16 @@ summary{cursor:pointer;min-height:44px;display:list-item;color:#ebcc8d;padding:1
 input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #68eaee;outline-offset:3px}
 #install-link{color:#ffdc94;display:inline-block;margin-top:12px;text-underline-offset:4px;padding:8px}
 .photo-button,#previous{cursor:pointer;display:block;width:100%;padding:10px 6px;background:linear-gradient(#ffe6a8,#dbb16a);border-radius:9px;font-weight:650;color:#301f12;margin:14px 0 4px}
+.photo-button{position:relative;overflow:hidden;background:#071c29;border:1px solid #d1ac6e;color:#ffdea3;margin:9px auto 6px}
+#camera{margin-top:4px}
+#preview{width:100%;height:min(46dvh,430px);object-fit:contain;display:block;border-radius:10px;background:#031018;outline:1px solid #ba9b62}
+#stop-camera{margin-top:14px}
+#landing:has(#camera-view:not([hidden])) :is(svg,h1,footer,#install-link,#previous,#again){display:none}
+#landing:has(#camera-view:not([hidden])){padding:10px}
+#landing:has(#camera-view:not([hidden])) section{padding:12px 20px}
+@media(max-height:560px){#landing{padding:6px}#landing section{padding:10px 18px!important}#landing svg{display:none}#landing #preview{height:44dvh}}
 .photo-button:focus-within{outline:3px solid #68eaee}
-.photo-button input{position:absolute;opacity:0;width:1px;min-height:1px;height:1px;margin:0;padding:0}
+.photo-button input{position:absolute;inset:0;cursor:pointer;opacity:0;width:100%;height:100%;margin:0;padding:0}
 #landing small{font-size:13px;color:#cad6d9}
 #landing:has(#photo-row:not([hidden])) svg{width:clamp(58px,11vh,95px)}
 #landing section{padding-block:clamp(18px,4vh,39px)}
@@ -51,14 +59,17 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 <noscript>この本を開くにはJavaScriptが必要です。</noscript>
 <p id="info" role="status" aria-live="polite">鍵を確認しています。</p>
 <progress id="meter" max="100" value="0" aria-label="読込状況" hidden></progress>
-<div id="photo-row" hidden><label class="photo-button">QRを撮影・写真から選ぶ<input type="file" id="photo" accept="image/*" aria-label="初回用QRの画像"></label><small>画像はこの端末の中だけで読み取ります。</small></div>
+<div id="camera-view" hidden><video id="preview" muted playsinline autoplay aria-label="初回用QRを映すカメラ"></video><button type="button" id="stop-camera">カメラを閉じる</button></div>
+<div id="photo-row" hidden>
+<button type="button" id="camera">カメラでQRを読む</button>
+<label class="photo-button">写真からQRを読む<input type="file" id="photo" accept="image/*" aria-label="初回用QRの画像"></label><small>映像や写真はこの端末の中だけで読み取ります。</small></div>
 <details id="manual" hidden><summary>鍵を手入力する</summary>
 <input id="code" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="鍵または初回用URL" aria-label="鍵または初回用URL">
 <button id="open">本棚を開く</button></details>
 <button id="previous" hidden>保存済みの版で遊ぶ</button>
 <button id="again" hidden>もう一度試す</button>
 <footer id="help">初回は専用のQRコードが必要です。<br>2回目からはこのページをブックマークしてお使いください。</footer>
-<a href="./install.html" id="install-link">ホーム画面の絵を選ぶ</a>
+<a href="./install.html?gallery=2" id="install-link">ホーム画面の絵を選ぶ</a>
 </section></main>
 <script>(()=>{
 'use strict'
@@ -73,7 +84,7 @@ const tag=kind=>encoding.encode('books/1/'+id+'/'+kind)
 let memory=null,working=false,db
 // This file runs inside the same CSP-hashed closure as gate.js.
 // The published page and the installed copy can have independent storage on iPad.
-const edition='c0b453c1c62377af72db486c7e290d197783d44f46b52894452ea9652b3c1d4b'
+const edition='493b357d7288a2fea6abae135e57d542730adba2c07408483685197f8ac122af'
 const root=new URL('./',location.href).href
 const shelfCache='bazaria-shelf:'+root
 const pinned=async()=>{try{return await (await caches.open(shelfCache)).match(root)}catch{return null}}
@@ -103,33 +114,136 @@ async function previous(){
 if(new URL(location.href).searchParams.has('saved'))history.replaceState(null,'',location.pathname)
 $('previous').onclick=()=>location.replace('./?saved=1')
 if(installed)$('install-link').hidden=true
+// Capture starts only on a tap. There is one frame in flight, and no recording.
+let reader
+const release=stream=>stream?.getTracks().forEach(track=>track.stop())
+function stopReader(){
+ const last=reader
+ if(!last)return
+ reader=null
+ clearTimeout(last.timeout)
+ last.cancel?.()
+ last.worker?.terminate()
+ release(last.stream)
+ const preview=$('preview')
+ preview.pause()
+ preview.srcObject=null
+ // A fresh element avoids inheriting a stopped stream's playback state in WebKit.
+ preview.replaceWith(preview.cloneNode(false))
+ $('camera-view').hidden=true
+ $('photo-row').hidden=$('manual').hidden=working
+}
+function startReader(){
+ stopReader()
+ const next={worker:new Worker('./scan.js')}
+ reader=next
+ return next
+}
+function findCode(session,source,w,h,maxSide,crop=0){
+ // Keep a quiet border around the code. Try a closer view for a distant screen.
+ const sw=crop?Math.min(w,h)*crop:w,sh=crop?sw:h
+ const ratio=Math.min(1,maxSide/Math.max(sw,sh))
+ const canvas=document.createElement('canvas')
+ const width=canvas.width=Math.round(sw*ratio),height=canvas.height=Math.round(sh*ratio)
+ const ctx=canvas.getContext('2d',{willReadFrequently:true})
+ let pixels
+ try{
+  ctx.drawImage(source,(w-sw)/2,(h-sh)/2,sw,sh,0,0,width,height)
+  pixels=ctx.getImageData(0,0,width,height).data
+ }finally{canvas.width=canvas.height=1}
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>finish(null),10000)
+  function finish(value){
+   clearTimeout(timer)
+   session.cancel=session.worker.onmessage=session.worker.onerror=null
+   if(value===null)reject(Error('scan'))
+   else resolve(value)
+  }
+  session.cancel=()=>finish('')
+  session.worker.onmessage=e=>finish(e.data)
+  session.worker.onerror=()=>finish(null)
+  session.worker.postMessage({pixels,width,height,diagnose:true},[pixels.buffer])
+ })
+}
+function reportCode(input){
+ if(!input)return false
+ stopReader()
+ if(input==='!gallery')$('info').textContent='これはアイコン選択用のQRです。Macの「ふたりの本棚」にある初回用QRを映してください。'
+ else if(input==='!other')$('info').textContent='別のQRを読み取りました。バザリアの初回用QRを映してください。'
+ else open(input)
+ return true
+}
+const retryPhoto='初回用QRを大きく、白い余白も含めて正面から撮影してください。初回用URLの貼り付けでも開けます。'
 $('photo').onchange=async e=>{
  const file=e.target.files?.[0];e.target.value=''
  if(!file||working)return
  const img=new Image(),objectURL=URL.createObjectURL(file)
- let worker
+ let session
  try{
-  $('info').textContent='この端末の中でQRを読んでいます。'
+  session=startReader()
+  $('info').textContent='この端末の中で写真を読んでいます。'
   img.src=objectURL
   await img.decode()
-  const factor=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight))
-  const canvas=document.createElement('canvas')
-  const width=canvas.width=Math.round(img.naturalWidth*factor),height=canvas.height=Math.round(img.naturalHeight*factor)
-  const ctx=canvas.getContext('2d')
-  ctx.drawImage(img,0,0,width,height)
-  const pixels=ctx.getImageData(0,0,width,height).data
-  canvas.width=canvas.height=1
-  worker=new Worker('./scan.js')
-  const input=await deadline(new Promise(resolve=>{
-   worker.onmessage=event=>resolve(event.data)
-   worker.onerror=()=>resolve('')
-   worker.postMessage({pixels,width,height},[pixels.buffer])
-  }),15000)
-  if(!input)throw Error('photo')
-  if($('photo'))open(input)
+  for(const [side,crop] of [[1600,0],[860,0],[1240,0.72]]){
+   if(reader!==session)return
+   if(!crop&&side===860&&Math.max(img.naturalWidth,img.naturalHeight)<=side)continue
+   const input=await findCode(session,img,img.naturalWidth,img.naturalHeight,side,crop)
+   if(reader!==session||reportCode(input))return
+  }
+  $('info').textContent=retryPhoto
  }catch{
-  if($('info'))$('info').textContent='初回用QRを大きく写すか、「鍵を手入力する」に初回用URLを貼り付けてください。'
- }finally{worker?.terminate();URL.revokeObjectURL(objectURL)}
+  if(!working&&$('info')&&(!session||reader===session))$('info').textContent='写真を開けませんでした。スクリーンショットを選ぶか、初回用URLを貼り付けてください。'
+ }finally{
+  if(session===reader)stopReader()
+  URL.revokeObjectURL(objectURL)
+ }
+}
+function cancelCamera(message){
+ stopReader()
+ $('info').textContent=message
+}
+$('stop-camera').onclick=()=>cancelCamera('カメラを閉じました。写真や初回用URLでも開けます。')
+const leaveCamera=()=>{
+ if(reader?.live)cancelCamera('カメラを停止しました。再開するには「カメラでQRを読む」を押してください。')
+}
+window.addEventListener('pagehide',leaveCamera)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaveCamera()})
+$('camera').onclick=async()=>{
+ if(working)return
+ let session
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw Error('unavailable')
+  session=startReader()
+  session.live=true
+  const video=$('preview')
+  $('photo-row').hidden=$('manual').hidden=true
+  $('camera-view').hidden=false
+  $('info').textContent='カメラへのアクセスを許可してください。'
+  session.timeout=setTimeout(()=>{if(reader===session)cancelCamera('カメラを停止しました。もう一度試すか、写真を選んでください。')},90000)
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})
+  if(reader!==session){release(stream);return}
+  session.stream=stream
+  stream.getVideoTracks()[0].onended=leaveCamera
+  video.playsInline=true
+  video.muted=true
+  video.srcObject=stream
+  await video.play()
+  if(reader!==session)return
+  $('info').textContent='初回用QRの四隅と白い余白を中央に映してください。自動で読み取ります。'
+  let n=0
+  while(reader===session){
+   if(video.readyState>=2&&video.videoWidth&&video.videoHeight){
+    const [side,crop]=[[1024,1],[1280,0],[820,0.68]][n++%3]
+    const input=await findCode(session,video,video.videoWidth,video.videoHeight,side,crop)
+    if(reader!==session||reportCode(input))return
+    if(n===14)$('info').textContent='ピントが合うように、QRを正面から映して少しずつ距離を変えてください。'
+   }
+   await new Promise(resolve=>setTimeout(resolve,130))
+  }
+ }catch(e){
+  if(session&&reader!==session)return
+  cancelCamera(e.name==='NotAllowedError'?'カメラの使用が許可されていません。写真を選ぶか、初回用URLを貼り付けてください。':'カメラを開始できませんでした。「写真からQRを読む」で撮影後に「写真を使用」を押してください。')
+ }
 }
 // The offline entry is replaced only after authenticated startup and successful
 // writes of the exact encrypted parts. A failed update leaves the old entry intact.
@@ -176,10 +290,15 @@ function showAvailability(cache,needed,remembered){
  #shelf-info{background:radial-gradient(ellipse at top left,#23434b,#081924);color:#f4efdb;width:min(90vw,490px);padding:28px;border:1px solid #c49b5b;border-radius:15px;font:16px/1.7 "Hiragino Sans",sans-serif;max-height:88dvh;overflow:auto;text-align:left;margin:auto}
  #shelf-info::backdrop{background:#001018af}
  #shelf-info h2{font:700 24px/1.5 "Hiragino Mincho ProN",serif;color:#ffe09c;margin:0 0 8px}
- #shelf-info p{margin:.85em 0;font-size:15px}
+ #shelf-info p{margin:.65em 0;font-size:15px}
+ #shelf-info:has(details[open]){padding:18px 24px;line-height:1.55;max-height:94dvh}
+ #shelf-info:has(details[open]) p{margin:.6em 0}
  #shelf-info button,#shelf-info a{display:block;width:100%;text-align:center;border:1px solid #f1ca80;color:#ffe7ae;border-radius:9px;font:600 16px/1.5 "Hiragino Sans",sans-serif;min-height:44px;padding:10px;background:#061722;text-decoration:none;margin-top:10px;cursor:pointer}
  #shelf-info button:last-child{color:#301d12;background:linear-gradient(#ffeab6,#d4a958)}
  #shelf-info [hidden]{display:none}
+ #shelf-info summary{cursor:pointer;color:#ffe0a0;padding:9px 0;min-height:44px}
+ #shelf-info input{width:100%;font-size:16px;padding:10px;background:#081921;color:#f7e8c3;border:1px solid #846c43}
+ #shelf-info #where{color:#d3ded9;font-size:14px}
  @media(max-width:740px){.title-page #offline-status{padding:0 9px}.title-page .top-controls{gap:4px;right:12px}}
  @media(max-width:520px){.title-page #offline-status{position:absolute;top:51px;right:0;min-height:40px}}
  @media print{#shelf-info,#offline-status{display:none!important}}
@@ -190,9 +309,29 @@ function showAvailability(cache,needed,remembered){
  const panel=document.createElement('dialog')
  panel.id='shelf-info'
  panel.setAttribute('aria-labelledby','shelf-heading')
- panel.innerHTML='<h2 id="shelf-heading">バザリア</h2><p id="offline-note"></p><p>戦績はこの端末に残ります。移行や削除の前に「戦績」→「保存と引き継ぎ」→「ファイルに保存」で控えを作ってください。</p><a href="./install.html" id="choose-icon">ホーム画面の絵を選ぶ</a><button type="button" id="refresh-book">通信して開き直す</button><button type="button" id="close-shelf">閉じる</button>'
+ panel.innerHTML=`<h2 id="shelf-heading">バザリア</h2><p id="offline-note"></p>
+ <p>通信できるときに起動し直すと、新しい世界や機能を確認します。通常の更新で戦績はそのまま残ります。</p>
+ <details id="new-icon"><summary>ホーム画面の絵を替えるには</summary>
+ <p>① 今のアプリで「戦績」→「保存と引き継ぎ」→「ファイルに保存」。</p>
+ <p>② iPadのSafariで絵を選び、「共有」→「ホーム画面に追加」。</p>
+ <a href="./install.html?gallery=2" id="choose-icon">アイコンを選ぶ</a>
+ <div id="copy-guide"><button type="button" id="copy-gallery">選択ページのURLをコピー</button><p id="where" role="status">Safariのアドレス欄に貼り付けてください。</p><input type="text" id="gallery-url" aria-label="アイコン選択ページ" readonly hidden></div>
+ <p>③ 新しいアイコンで初回用QRを読み、「戦績」→「保存と引き継ぎ」→「ファイルから追加」。戦績と途中の対局を確かめるまで元のアイコンを残してください。</p></details>
+ <button type="button" id="refresh-book">通信して開き直す</button><button type="button" id="close-shelf">閉じる</button>`
  document.body.append(panel)
  $('choose-icon').hidden=installed
+ $('copy-guide').hidden=!installed
+ $('copy-gallery').onclick=async()=>{
+  const link=$('choose-icon').href
+  try{
+   await navigator.clipboard.writeText(link)
+   $('where').textContent='コピーしました。Safariのアドレス欄に貼り付けてください。'
+  }catch{
+   const input=$('gallery-url')
+   input.hidden=false;input.value=link;input.focus();input.select()
+   $('where').textContent='下のURLをコピーし、Safariで開いてください。'
+  }
+ }
  $('close-shelf').onclick=()=>panel.close()
  $('refresh-book').onclick=()=>location.reload()
  btn.onclick=()=>panel.showModal()
@@ -243,7 +382,7 @@ async function convert(t){
 }
 function explain(msg='',retry=false){
  $('title').textContent='ふたりの本棚'
- $('info').textContent=msg||'初めて開くときは、専用のQRコードを読み取ってください。'
+ $('info').textContent=msg||'Macに表示したバザリアの初回用QRを、この画面から読み取ってください。'
  $('photo-row').hidden=false;$('manual').hidden=false;$('meter').hidden=true
  $('again').hidden=!retry
  $('help').textContent='初回用URLを貼り付けても開けます。戦績はゲーム内の「戦績」から引き継げます。'
@@ -271,6 +410,7 @@ async function localParts(){
 async function open(input){
  if(working)return
  working=true
+ stopReader()
  if(!crypt){$('info').textContent='HTTPSで開き、最新のSafariかChromeをお使いください。';return}
  $('title').textContent='ふたりの本棚'
  $('photo-row').hidden=true;$('previous').hidden=true;$('manual').hidden=true;$('again').hidden=true

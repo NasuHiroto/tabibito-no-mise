@@ -10306,13 +10306,16 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 /******/ ])["default"];
 });
 ;
-// Only read text from the existing QR. Never open a scanned URL or post a photo.
-self.onmessage=({data:{pixels,width,height}})=>{
+// Never open a scanned URL. Return only a validated local key or an error category.
+// Older pages can still finish a photo scan while the service worker updates.
+self.onmessage=({data:{pixels,width,height,diagnose}})=>{
  let result=''
  try{
-  const found=self.jsQR(pixels,width,height,{inversionAttempts:'dontInvert'})
-  const text=found?.data||''
-  if(text.startsWith('https://nasuhiroto.github.io/tabibito-no-mise/#k=')&&/^[A-Za-z0-9_-]{43}$/.test(text.split('#k=')[1]))result=text.split('#k=')[1]
+  const text=self.jsQR(pixels,width,height,{inversionAttempts:'dontInvert'})?.data||''
+  const base='https://nasuhiroto.github.io/tabibito-no-mise/'
+  const token=text.slice(base.length+3)
+  if(text.startsWith(base+'#k=')&&/^[A-Za-z0-9_-]{43}$/.test(token))result=token
+  else if(text&&diagnose)result=text.startsWith(base+'install')?'!gallery':'!other'
  }catch{}
  self.postMessage(result)
 }
