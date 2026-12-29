@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="ja" data-bazaria="7f7c7e3d6868fe9f02ff6bda726ccf34e20a2b9d7e2c5305cb8aa77a49a5bf79">
+<html lang="ja" data-bazaria="4ae5659392ae682bf14801ee4d1c49d23eefec23a19101a22840d669bb2987d4">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0c2028">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'; script-src 'sha256-HmK2Ga93KqWD1mS/kWoyNvGTBQ5a0qT6sFjMNozx6GA=' blob:; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-src 'none'; manifest-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:; style-src 'unsafe-inline'; connect-src 'self'; script-src 'sha256-8fPiUD41AbOg8ApMv4KNEbKRTwFhH2YLXRrq1ziS5Mk=' blob:; worker-src 'self'">
 <title>バザリア</title>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -75,7 +75,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 </section></main>
 <script>(()=>{
 'use strict'
-const address='./data/c4740fa44478e219be1f271b585830bf4463e792099e63c395902e6a79fbc4d4.bin'
+const address='./data/37921b1a7aedd68fe33bf897507bf7a5f1bdc7a6ba72eaac1a3ecc7d42433264.bin'
 const id='c548378b0da4b0f807722d18',ns='two-books-'+id
 const $=key=>document.getElementById(key)
 let fragment=location.hash
@@ -86,7 +86,7 @@ const tag=kind=>encoding.encode('books/1/'+id+'/'+kind)
 let memory=null,working=false,db
 // This file runs inside the same CSP-hashed closure as gate.js.
 // The published page and the installed copy can have independent storage on iPad.
-const edition='7f7c7e3d6868fe9f02ff6bda726ccf34e20a2b9d7e2c5305cb8aa77a49a5bf79'
+const edition='4ae5659392ae682bf14801ee4d1c49d23eefec23a19101a22840d669bb2987d4'
 const root=new URL('./',location.href).href
 const shelfCache='bazaria-shelf:'+root
 const pinned=async()=>{try{return await (await caches.open(shelfCache)).match(root)}catch{return null}}
